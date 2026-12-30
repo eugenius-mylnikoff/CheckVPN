@@ -386,6 +386,92 @@ main {
     box-shadow: 0 0 20px rgba(255, 90, 110, .07);
 }
 
+
+/* Оценка качества соединения */
+.quality {
+    margin-top: 14px;
+    padding: 25px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: linear-gradient(145deg, rgba(25, 38, 62, .76), rgba(14, 21, 33, .82));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255, 255, 255, .035);
+    opacity: 0;
+    transform: translateY(12px);
+    animation: appear .7s ease forwards;
+    animation-delay: 1.35s;
+}
+
+.quality-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.quality-head h2 { margin: 0; font-size: 13px; font-weight: 650; }
+.quality-tag { color: var(--muted); font-size: 9px; letter-spacing: .8px; }
+
+.quality-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(24px, 7vw, 65px);
+    padding: 4px 0 8px;
+}
+
+.gauge {
+    position: relative;
+    width: 174px;
+    height: 174px;
+    flex: 0 0 174px;
+    filter: drop-shadow(0 0 18px rgba(87, 221, 176, .08));
+}
+
+.gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.gauge-track { fill: none; stroke: rgba(125, 150, 210, .13); stroke-width: 9; }
+.gauge-progress {
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 9;
+    stroke-linecap: round;
+    stroke-dasharray: 427.26;
+    stroke-dashoffset: 427.26;
+    transition: stroke-dashoffset 1.5s cubic-bezier(.2,.8,.2,1), stroke .5s ease;
+}
+
+.gauge-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.score-number { font-size: 43px; font-weight: 800; letter-spacing: -2px; line-height: 1; }
+.score-caption { margin-top: 7px; color: var(--muted); font-size: 9px; letter-spacing: 1.4px; }
+.quality-copy { min-width: 0; max-width: 250px; }
+.quality-state { display: flex; align-items: center; gap: 9px; font-size: 20px; font-weight: 750; letter-spacing: -.6px; }
+.quality-orb { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 13px currentColor; animation: pulse 1.7s ease-in-out infinite; }
+.quality-description { color: var(--muted); font-size: 11px; line-height: 1.65; margin-top: 9px; }
+.quality-breakdown { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 22px; }
+.quality-stat { padding: 13px 10px; text-align: center; background: rgba(8, 14, 25, .55); border: 1px solid rgba(125, 150, 210, .12); border-radius: 12px; }
+.quality-stat strong { display: block; font-size: 16px; font-weight: 750; }
+.quality-stat span { display: block; margin-top: 5px; color: var(--muted); font-size: 9px; letter-spacing: .8px; }
+.quality-footnote { margin: 14px 2px 0; color: #66738a; font-size: 9px; line-height: 1.6; text-align: center; }
+
+@media (max-width: 560px) {
+    .quality { padding: 19px; }
+    .quality-main { flex-direction: column; gap: 18px; text-align: center; }
+    .quality-copy { max-width: 100%; }
+    .quality-state { justify-content: center; }
+    .quality-breakdown { gap: 6px; }
+    .quality-stat { padding: 12px 5px; }
+}
+
 /* Анимации */
 
 @keyframes appear {
@@ -530,6 +616,52 @@ main {
             Геолокация определяется приблизительно по публичному IP-адресу.
         </p>
 
+    </section>
+
+    <section class="quality" aria-live="polite">
+        <div class="quality-head">
+            <h2>Качество соединения</h2>
+            <span class="quality-tag" id="qualityTag">ОЖИДАНИЕ ТЕСТА</span>
+        </div>
+
+        <div class="quality-main">
+            <div class="gauge" aria-label="Оценка качества соединения от 0 до 100">
+                <svg viewBox="0 0 160 160" role="img" aria-hidden="true">
+                    <circle class="gauge-track" cx="80" cy="80" r="68"></circle>
+                    <circle class="gauge-progress" id="qualityProgress" cx="80" cy="80" r="68"></circle>
+                </svg>
+                <div class="gauge-center">
+                    <div class="score-number" id="qualityScore">—</div>
+                    <div class="score-caption">ИЗ 100</div>
+                </div>
+            </div>
+
+            <div class="quality-copy">
+                <div class="quality-state">
+                    <span class="quality-orb" id="qualityOrb"></span>
+                    <span id="qualityLabel">Ожидаем результаты</span>
+                </div>
+                <p class="quality-description" id="qualityDescription">
+                    После проверки скорости и задержки здесь появится оценка качества твоего подключения.
+                </p>
+            </div>
+        </div>
+
+        <div class="quality-breakdown">
+            <div class="quality-stat">
+                <strong id="qualityPing">—</strong>
+                <span>PING</span>
+            </div>
+            <div class="quality-stat">
+                <strong id="qualityJitter">—</strong>
+                <span>JITTER</span>
+            </div>
+            <div class="quality-stat">
+                <strong id="qualityDownload">—</strong>
+                <span>DOWNLOAD</span>
+            </div>
+        </div>
+        <p class="quality-footnote">Оценка рассчитывается по результатам текущего теста и является ориентировочной. Она не гарантирует стабильность соединения в дальнейшем.</p>
     </section>
 
 </main>
@@ -765,6 +897,90 @@ async function measureUpload() {
 
 }
 
+
+
+/* Оценка качества соединения по результатам измерений */
+function updateQualityScore() {
+    const ping = Number.parseFloat(el('ping').textContent);
+    const jitter = Number.parseFloat(el('jitter').textContent);
+    const download = Number.parseFloat(el('download').textContent);
+    const upload = Number.parseFloat(el('upload').textContent);
+
+    if (![ping, jitter, download, upload].every(Number.isFinite)) {
+        el('qualityTag').textContent = 'НЕДОСТАТОЧНО ДАННЫХ';
+        el('qualityLabel').textContent = 'Тест не завершён';
+        el('qualityDescription').textContent = 'Не все измерения удалось получить. Повтори проверку, чтобы рассчитать оценку.';
+        return;
+    }
+
+    const rangeScore = (value, excellent, good, fair, higherIsBetter = false) => {
+        if (higherIsBetter) {
+            if (value >= excellent) return 100;
+            if (value >= good) return 82;
+            if (value >= fair) return 60;
+            return Math.max(20, Math.round(20 + 40 * value / Math.max(fair, 1)));
+        }
+        if (value <= excellent) return 100;
+        if (value <= good) return 82;
+        if (value <= fair) return 60;
+        return Math.max(10, Math.round(60 * fair / Math.max(value, fair)));
+    };
+
+    const pingScore = rangeScore(ping, 20, 50, 100);
+    const jitterScore = rangeScore(jitter, 5, 15, 30);
+    const downloadScore = rangeScore(download, 100, 30, 10, true);
+    const uploadScore = rangeScore(upload, 50, 15, 5, true);
+    const score = Math.round(pingScore * .30 + jitterScore * .25 + downloadScore * .25 + uploadScore * .20);
+
+    let label, description, color;
+    if (score >= 90) {
+        label = 'Отличное'; color = '#57ddb0';
+        description = 'Низкая задержка и хорошие показатели скорости. Соединение выглядит очень комфортным для большинства задач.';
+    } else if (score >= 75) {
+        label = 'Хорошее'; color = '#9bdc83';
+        description = 'В целом сбалансированное соединение. Для повседневной работы, видео и большинства онлайн-задач его должно хватать.';
+    } else if (score >= 50) {
+        label = 'Среднее'; color = '#ffd166';
+        description = 'Некоторые показатели можно улучшить. В играх или видеозвонках могут ощущаться задержки или колебания.';
+    } else {
+        label = 'Нестабильное'; color = '#ff777f';
+        description = 'Задержка, её колебания или скорость заметно влияют на общую оценку. Попробуй повторить тест или проверить подключение.';
+    }
+
+    el('qualityTag').textContent = 'РЕЗУЛЬТАТ ТЕСТА';
+    el('qualityLabel').textContent = label;
+    el('qualityDescription').textContent = description;
+    el('qualityPing').textContent = ping.toFixed(0) + ' мс';
+    el('qualityJitter').textContent = jitter.toFixed(1) + ' мс';
+    el('qualityDownload').textContent = download.toFixed(1) + ' Мбит/с';
+    el('qualityProgress').style.stroke = color;
+    el('qualityOrb').style.background = color;
+    el('qualityOrb').style.color = color;
+
+    const circumference = 2 * Math.PI * 68;
+    el('qualityProgress').style.strokeDasharray = circumference;
+    el('qualityProgress').style.strokeDashoffset = circumference;
+
+    const scoreElement = el('qualityScore');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) {
+        scoreElement.textContent = score;
+        el('qualityProgress').style.strokeDashoffset = circumference * (1 - score / 100);
+    } else {
+        const start = performance.now();
+        const duration = 1400;
+        function animate(now) {
+            const progress = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            scoreElement.textContent = Math.round(score * eased);
+            el('qualityProgress').style.strokeDashoffset = circumference * (1 - score * eased / 100);
+            if (progress < 1) requestAnimationFrame(animate);
+        }
+        requestAnimationFrame(animate);
+    }
+}
+
+
 /* Автоматический тест */
 
 async function runSpeedTest() {
@@ -780,11 +996,13 @@ async function runSpeedTest() {
 
         el('testStatus').textContent =
             'ГОТОВО';
+        updateQualityScore();
 
     } catch (error) {
 
         el('testStatus').textContent =
             'ЧАСТИЧНО / НЕДОСТУПНО';
+        updateQualityScore();
 
     }
 
