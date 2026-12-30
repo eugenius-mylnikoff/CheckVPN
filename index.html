@@ -5,7 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080b12">
-<title>Velocity — VPN Check</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<title>CheckVPN — VPN Connection Check</title>
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -79,15 +80,25 @@ header {
 }
 
 .logo {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
     font-size: 19px;
     font-weight: 800;
     letter-spacing: -.8px;
+    white-space: nowrap;
 }
 
-.logo i {
-    font-style: normal;
+.logo .brand-accent {
     color: var(--blue);
     text-shadow: 0 0 16px rgba(139, 165, 255, .6);
+}
+
+.logo small {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0;
 }
 
 .status {
@@ -429,7 +440,7 @@ main {
 <body>
 
 <header>
-    <div class="logo">velocity<i>.</i></div>
+    <div class="logo">Check<span class="brand-accent">VPN</span><small>(By GPT-6)</small></div>
 
     <div class="status" id="status">
         <span class="dot"></span>
@@ -522,6 +533,7 @@ main {
     </section>
 
 </main>
+
 
 <script>
 
