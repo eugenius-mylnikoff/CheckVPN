@@ -1,0 +1,789 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b12">
+<title>Velocity — VPN Check</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    color-scheme: dark;
+    --bg: #080b12;
+    --panel: rgba(17, 24, 39, .76);
+    --line: rgba(125, 150, 210, .16);
+    --muted: #8793a7;
+    --blue: #8ba5ff;
+    --green: #57ddb0;
+    --yellow: #ffd166;
+    --red: #ff777f;
+    --text: #f4f6fb;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background:
+        radial-gradient(ellipse at 50% -10%, rgba(65, 103, 190, .22), transparent 48%),
+        radial-gradient(circle at 5% 55%, rgba(60, 90, 180, .07), transparent 30%),
+        radial-gradient(circle at 95% 80%, rgba(90, 75, 180, .07), transparent 30%),
+        var(--bg);
+    color: var(--text);
+    font-family: Inter, system-ui, sans-serif;
+}
+
+/* Мягкие световые пятна на фоне */
+
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    filter: blur(110px);
+    opacity: .13;
+    pointer-events: none;
+    z-index: -1;
+}
+
+body::before {
+    background: #527bff;
+    top: 10%;
+    left: -180px;
+}
+
+body::after {
+    background: #755cff;
+    bottom: 0;
+    right: -180px;
+}
+
+header {
+    height: 72px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 max(6vw, 24px);
+    backdrop-filter: blur(16px);
+    background: rgba(8, 11, 18, .45);
+}
+
+.logo {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -.8px;
+}
+
+.logo i {
+    font-style: normal;
+    color: var(--blue);
+    text-shadow: 0 0 16px rgba(139, 165, 255, .6);
+}
+
+.status {
+    font-size: 10px;
+    letter-spacing: 1.2px;
+    color: var(--yellow);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-shadow: 0 0 12px rgba(255, 209, 102, .3);
+    transition: color .35s ease, text-shadow .35s ease;
+}
+
+.dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 12px currentColor;
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+main {
+    width: min(760px, calc(100% - 34px));
+    margin: 62px auto 70px;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 42px;
+}
+
+.eyebrow {
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    color: var(--blue);
+    font-weight: 700;
+    margin-bottom: 15px;
+    text-shadow: 0 0 15px rgba(139, 165, 255, .35);
+}
+
+.hero h1 {
+    font-size: clamp(29px, 5vw, 43px);
+    letter-spacing: -1.9px;
+    line-height: 1.12;
+    margin: 0 0 12px;
+}
+
+.hero p {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0;
+}
+
+/* Геолокация */
+
+.location {
+    text-align: center;
+    padding: 30px 20px 28px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: linear-gradient(
+        145deg,
+        rgba(25, 38, 62, .78),
+        rgba(14, 21, 33, .78)
+    );
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    margin-bottom: 14px;
+
+    box-shadow:
+        0 10px 40px rgba(0, 0, 0, .2),
+        inset 0 1px 0 rgba(255, 255, 255, .035),
+        0 0 28px rgba(82, 123, 255, .045);
+
+    opacity: 0;
+    transform: translateY(12px);
+    animation: appear .7s ease forwards;
+    animation-delay: .2s;
+
+    transition: border-color .3s ease, box-shadow .3s ease;
+}
+
+.location:hover {
+    border-color: rgba(139, 165, 255, .35);
+    box-shadow:
+        0 10px 40px rgba(0, 0, 0, .2),
+        0 0 30px rgba(82, 123, 255, .1);
+}
+
+.flag {
+    font-size: clamp(58px, 10vw, 82px);
+    line-height: 1.15;
+    display: block;
+    margin-bottom: 13px;
+    filter: drop-shadow(0 0 18px rgba(139, 165, 255, .16));
+}
+
+.country {
+    font-size: clamp(23px, 4vw, 31px);
+    font-weight: 750;
+    letter-spacing: -1px;
+}
+
+.city {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 7px;
+}
+
+/* Информация о сети */
+
+.details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 17px;
+    padding: 20px;
+    min-width: 0;
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    box-shadow:
+        0 8px 30px rgba(0, 0, 0, .16),
+        inset 0 1px 0 rgba(255, 255, 255, .025);
+
+    opacity: 0;
+    transform: translateY(12px);
+    animation: appear .7s ease forwards;
+
+    transition:
+        transform .3s ease,
+        border-color .3s ease,
+        box-shadow .3s ease;
+}
+
+.card:nth-child(1) {
+    animation-delay: .55s;
+}
+
+.card:nth-child(2) {
+    animation-delay: .85s;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(139, 165, 255, .3);
+    box-shadow:
+        0 12px 35px rgba(0, 0, 0, .2),
+        0 0 22px rgba(82, 123, 255, .07);
+}
+
+.key {
+    font-size: 10px;
+    letter-spacing: 1.3px;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+.value {
+    font-size: 16px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+    min-height: 22px;
+}
+
+/* Скорость */
+
+.metrics {
+    margin-top: 14px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: linear-gradient(
+        145deg,
+        rgba(25, 38, 62, .76),
+        rgba(14, 21, 33, .8)
+    );
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    padding: 24px;
+
+    box-shadow:
+        0 10px 40px rgba(0, 0, 0, .2),
+        inset 0 1px 0 rgba(255, 255, 255, .035),
+        0 0 35px rgba(82, 123, 255, .045);
+
+    opacity: 0;
+    transform: translateY(12px);
+    animation: appear .7s ease forwards;
+    animation-delay: 1.15s;
+}
+
+.metrics-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.metrics-head h2 {
+    font-size: 13px;
+    margin: 0;
+    font-weight: 650;
+}
+
+.testing {
+    font-size: 10px;
+    color: var(--blue);
+    letter-spacing: .8px;
+    text-shadow: 0 0 12px rgba(139, 165, 255, .3);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.metric {
+    background: rgba(8, 14, 25, .65);
+    border: 1px solid rgba(125, 150, 210, .13);
+    border-radius: 14px;
+    padding: 16px 12px;
+    text-align: center;
+    min-width: 0;
+
+    transition:
+        border-color .3s ease,
+        background .3s ease,
+        box-shadow .3s ease;
+}
+
+.metric:hover {
+    border-color: rgba(139, 165, 255, .3);
+    background: rgba(20, 32, 54, .75);
+    box-shadow: 0 0 20px rgba(82, 123, 255, .07);
+}
+
+.metric .name {
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 12px;
+}
+
+.metric .number {
+    font-size: clamp(20px, 4vw, 27px);
+    font-weight: 750;
+    letter-spacing: -1px;
+    white-space: nowrap;
+    text-shadow: 0 0 16px rgba(139, 165, 255, .12);
+}
+
+.metric .unit {
+    font-size: 9px;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+.note {
+    text-align: center;
+    color: #66738a;
+    font-size: 10px;
+    line-height: 1.6;
+    margin: 17px 5px 0;
+}
+
+.error {
+    display: none;
+    margin: 16px 0 0;
+    padding: 16px 18px;
+    border: 1px solid #71353e;
+    background: rgba(41, 23, 29, .8);
+    border-radius: 14px;
+    color: #ffb5b9;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+    box-shadow: 0 0 20px rgba(255, 90, 110, .07);
+}
+
+/* Анимации */
+
+@keyframes appear {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 12px currentColor;
+    }
+    50% {
+        opacity: .5;
+        box-shadow: 0 0 4px currentColor;
+    }
+}
+
+@media (max-width: 560px) {
+    main {
+        margin-top: 42px;
+    }
+
+    .details {
+        grid-template-columns: 1fr;
+    }
+
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .metrics {
+        padding: 18px;
+    }
+
+    .metric {
+        padding: 15px 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-delay: 0ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">velocity<i>.</i></div>
+
+    <div class="status" id="status">
+        <span class="dot"></span>
+        <span id="statusText">ПРОВЕРКА СОЕДИНЕНИЯ</span>
+    </div>
+</header>
+
+<main>
+
+    <section class="hero">
+        <div class="eyebrow">VPN CONNECTION CHECK</div>
+        <h1>Твоё подключение</h1>
+        <p>Проверяем, через какую сеть ты выходишь в интернет.</p>
+    </section>
+
+    <section class="location">
+        <span class="flag" id="flag">🌐</span>
+
+        <div class="country" id="country">
+            Определяем страну…
+        </div>
+
+        <div class="city" id="city">
+            Получаем геолокацию по IP
+        </div>
+    </section>
+
+    <section class="details">
+
+        <div class="card">
+            <div class="key">ИНТЕРНЕТ-ПРОВАЙДЕР</div>
+            <div class="value" id="isp">Определяем…</div>
+        </div>
+
+        <div class="card">
+            <div class="key">ПУБЛИЧНЫЙ IP-АДРЕС</div>
+            <div class="value" id="ip">Определяем…</div>
+        </div>
+
+    </section>
+
+    <section class="metrics">
+
+        <div class="metrics-head">
+            <h2>Параметры соединения</h2>
+
+            <span class="testing" id="testStatus">
+                ИЗМЕРЯЕМ…
+            </span>
+        </div>
+
+        <div class="grid">
+
+            <div class="metric">
+                <div class="name">DOWNLOAD</div>
+                <div class="number" id="download">—</div>
+                <div class="unit">Мбит/с</div>
+            </div>
+
+            <div class="metric">
+                <div class="name">UPLOAD</div>
+                <div class="number" id="upload">—</div>
+                <div class="unit">Мбит/с</div>
+            </div>
+
+            <div class="metric">
+                <div class="name">PING</div>
+                <div class="number" id="ping">—</div>
+                <div class="unit">мс</div>
+            </div>
+
+            <div class="metric">
+                <div class="name">JITTER</div>
+                <div class="number" id="jitter">—</div>
+                <div class="unit">мс</div>
+            </div>
+
+        </div>
+
+        <div class="error" id="error">
+            Не удалось определить IP-адрес за 6 секунд.
+            Возможно, есть проблема с интернет-соединением.
+        </div>
+
+        <p class="note">
+            Проверка скорости и задержки выполняется через серверы Cloudflare.
+            Геолокация определяется приблизительно по публичному IP-адресу.
+        </p>
+
+    </section>
+
+</main>
+
+<script>
+
+const el = id => document.getElementById(id);
+
+/* Флаг страны */
+
+function flagFromCode(code) {
+
+    if (!code || !/^[a-z]{2}$/i.test(code)) {
+        return '🌐';
+    }
+
+    return [...code.toUpperCase()]
+        .map(c => String.fromCodePoint(127397 + c.charCodeAt(0)))
+        .join('');
+
+}
+
+/* Геолокация и IP */
+
+async function getLocation() {
+
+    const controller = new AbortController();
+
+    const timeout = setTimeout(() => {
+        controller.abort();
+    }, 6000);
+
+    try {
+
+        const response = await fetch(
+            'https://ipwho.is/',
+            {
+                cache: 'no-store',
+                signal: controller.signal
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error('Geo request failed');
+        }
+
+        const data = await response.json();
+
+        if (!data.success || !data.ip) {
+            throw new Error('Geo lookup failed');
+        }
+
+        el('flag').textContent =
+            flagFromCode(data.country_code);
+
+        el('country').textContent =
+            data.country || 'Страна не определена';
+
+        el('city').textContent =
+            [data.city, data.region]
+                .filter(Boolean)
+                .join(', ') || 'Город не определён';
+
+        el('isp').textContent =
+            data.connection?.isp ||
+            data.connection?.org ||
+            'Не определён';
+
+        el('ip').textContent =
+            data.ip;
+
+        el('statusText').textContent =
+            'СОЕДИНЕНИЕ ОБНАРУЖЕНО';
+
+        el('status').style.color = 'var(--green)';
+
+    } catch (error) {
+
+        el('flag').textContent = '⚠️';
+
+        el('country').textContent =
+            'Не удалось определить подключение';
+
+        el('city').textContent =
+            'Проверь интернет-соединение и обнови страницу';
+
+        el('isp').textContent = 'Недоступно';
+        el('ip').textContent = 'Не получен';
+
+        el('error').style.display = 'block';
+
+        el('statusText').textContent =
+            'НЕТ ДАННЫХ О СЕТИ';
+
+        el('status').style.color = 'var(--red)';
+
+    } finally {
+
+        clearTimeout(timeout);
+
+    }
+
+}
+
+/* Ping и Jitter */
+
+async function measurePing() {
+
+    const samples = [];
+
+    for (let i = 0; i < 6; i++) {
+
+        const start = performance.now();
+
+        const response = await fetch(
+            'https://speed.cloudflare.com/__down?bytes=0&ts=' +
+            Date.now() + '-' + i,
+            { cache: 'no-store' }
+        );
+
+        if (!response.ok) {
+            throw new Error('Ping failed');
+        }
+
+        await response.arrayBuffer();
+
+        samples.push(performance.now() - start);
+
+        const sorted = [...samples].sort((a, b) => a - b);
+
+        const median = sorted[
+            Math.floor(sorted.length / 2)
+        ];
+
+        el('ping').textContent = median.toFixed(0);
+
+        if (samples.length > 1) {
+
+            const differences = samples
+                .slice(1)
+                .map((value, index) =>
+                    Math.abs(value - samples[index])
+                );
+
+            const average =
+                differences.reduce((a, b) => a + b, 0) /
+                differences.length;
+
+            el('jitter').textContent =
+                average.toFixed(1);
+
+        }
+
+    }
+
+}
+
+/* Download */
+
+async function measureDownload() {
+
+    const sizes = [
+        2000000,
+        5000000,
+        10000000
+    ];
+
+    let bytes = 0;
+
+    const start = performance.now();
+
+    for (const size of sizes) {
+
+        const response = await fetch(
+            'https://speed.cloudflare.com/__down?bytes=' +
+            size + '&ts=' + Date.now(),
+            { cache: 'no-store' }
+        );
+
+        if (!response.ok) {
+            throw new Error('Download failed');
+        }
+
+        const data = await response.arrayBuffer();
+
+        bytes += data.byteLength;
+
+        const seconds =
+            (performance.now() - start) / 1000;
+
+        const speed =
+            bytes * 8 / seconds / 1000000;
+
+        el('download').textContent =
+            speed.toFixed(1);
+
+    }
+
+}
+
+/* Upload */
+
+async function measureUpload() {
+
+    const payload = new Uint8Array(3000000);
+
+    const start = performance.now();
+
+    const response = await fetch(
+        'https://speed.cloudflare.com/__up?ts=' + Date.now(),
+        {
+            method: 'POST',
+            body: payload,
+            cache: 'no-store'
+        }
+    );
+
+    if (!response.ok) {
+        throw new Error('Upload failed');
+    }
+
+    await response.arrayBuffer();
+
+    const seconds =
+        (performance.now() - start) / 1000;
+
+    const speed =
+        payload.byteLength * 8 / seconds / 1000000;
+
+    el('upload').textContent =
+        speed.toFixed(1);
+
+}
+
+/* Автоматический тест */
+
+async function runSpeedTest() {
+
+    try {
+
+        await measurePing();
+
+        await Promise.all([
+            measureDownload(),
+            measureUpload()
+        ]);
+
+        el('testStatus').textContent =
+            'ГОТОВО';
+
+    } catch (error) {
+
+        el('testStatus').textContent =
+            'ЧАСТИЧНО / НЕДОСТУПНО';
+
+    }
+
+}
+
+/* Запуск при открытии */
+
+getLocation();
+runSpeedTest();
+
+</script>
+
+</body>
+</html>
